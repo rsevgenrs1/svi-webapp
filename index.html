@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>ECO System SVI</title>
+    
+    <!-- Подключение Font Awesome 6 (СТАНДАРТНАЯ, НАДЕЖНАЯ КОЛЛЕКЦИЯ) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Подключение Telegram Web App и Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- Подключение шрифтов: Inter (основной) и Teko (для заголовка) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Teko:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Цветовая палитра --- */
+        :root {
+            --bg-dark: #0b2618; /* Глубокий темно-зеленый */
+            --card-bg: #143624; /* Чуть светлее для карточек */
+            --gold-gradient: linear-gradient(45deg, #FFD700, #FDB931, #FFD700);
+            --gold-text: #e6c200;
+            --text-white: #f0f0f0; /* Белый цвет */
+            /* УСИЛЕННЫЕ тени для 3D-эффекта ПЛАШЕК */
+            --shadow-3d: 0 8px 20px rgba(0, 0, 0, 0.9), 0 4px 8px rgba(0, 0, 0, 0.6);
+            --shadow-pressed: 0 1px 3px rgba(0, 0, 0, 0.8); /* Тень при нажатии */
+            --accent-green: #2a5c40;
+            --light-green: #6d917d; 
+            --button-back: #3a7052; 
+            --border-gold: var(--gold-text); /* Золотая рамка */
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            font-family: 'Inter', sans-serif; /* Используем Inter как основной */
+            margin: 0;
+            padding: 0; 
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            box-sizing: border-box;
+            padding-bottom: 35px; /* Отступ для футера разработчика */
+        }
+
+        /* --- Общие стили для переключения видов --- */
+        .hidden {
+            display: none !important;
+        }
+        .app-view {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px 15px; /* Добавляем padding для контента, исключая футер */
+        }
+        
+        /* --- Заголовок с золотым переливом (ОБНОВЛЕНО) --- */
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .gold-title {
+            font-family: 'Teko', sans-serif; /* Измененный шрифт для более выразительного эффекта */
+            font-size: 40px; /* Увеличенный размер */
+            font-weight: 700; 
+            text-transform: uppercase;
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            background-clip: text; /* ДОБАВЛЕНО стандартное свойство */
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 3s linear infinite;
+            letter-spacing: 5px; /* Увеличенное расстояние между буквами */
+            margin: 0;
+            line-height: 1; /* Улучшает вертикальное позиционирование */
+        }
+        .subtitle {
+            font-size: 15px;
+            color: var(--text-white); /* БЕЛЫЙ ЦВЕТ */
+            margin-top: 5px;
+        }
+
+        /* --- Общие стили для карточек --- */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        .hero-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-gold); 
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: var(--shadow-3d); /* УСИЛЕННЫЙ 3D ЭФФЕКТ */
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-card:active {
+            transform: scale(0.98) translateY(2px); 
+            box-shadow: var(--shadow-pressed); 
+            border-color: var(--gold-text);
+        }
+        .hero-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle, rgba(255,215,0,0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .hero-card:active::after { opacity: 1; }
+        
+        /* --- Стили для Иконок (Плоский Белый) --- */
+        .icon-box {
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, #204d34, #0f2b19);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; 
+            border: 1px solid #3a7052;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+        }
+        
+        /* Стиль для всех иконок: убираем text-shadow */
+        .icon-box i, 
+        .small-card i, 
+        .footer-btn i,
+        .back-button i {
+            color: var(--text-white); /* Основной цвет иконки - ЧИСТО БЕЛЫЙ */
+            text-shadow: none; /* УДАЛЕНИЕ 3D-ЭФФЕКТА И СВЕЧЕНИЯ */
+            font-size: 26px; 
+            
+            -webkit-text-fill-color: var(--text-white); 
+            background: none;
+            -webkit-background-clip: unset;
+        }
+        
+        /* Font Awesome использует класс .fa или .fas */
+        .fa {
+            font-size: 26px !important; 
+        }
+
+        .card-content { flex: 1; }
+        .card-title {
+            font-size: 18px; font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .card-desc {
+            font-size: 12px; 
+            color: var(--text-white); /* БЕЛЫЙ ЦВЕТ */
+            line-height: 1.3;
+        }
+        /* Иконка-стрелка для Font Awesome */
+        .hero-card .fas.fa-chevron-right {
+            color: var(--text-white); /* БЕЛЫЙ ЦВЕТ */
+            opacity: 0.8; 
+            transition: opacity 0.2s;
+            font-size: 20px; 
+            text-shadow: none; 
+        }
+        .hero-card:active .fas.fa-chevron-right { opacity: 1; }
+        
+        /* --- Второстепенное меню --- */
+        .secondary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .small-card {
+            background: rgba(20, 54, 36, 0.6);
+            border: 1px solid var(--border-gold); 
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-3d); /* УСИЛЕННЫЙ 3D ЭФФЕКТ */
+            display: flex; 
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .small-card:active {
+            background: #1a4d2e;
+            transform: scale(0.96) translateY(1px);
+            border-color: var(--gold-text); 
+            box-shadow: var(--shadow-pressed); 
+        }
+        
+        .small-card i {
+            font-size: 22px; 
+            margin-bottom: 8px; 
+            display: block;
+            transition: color 0.2s;
+        }
+        
+        .small-card-title {
+            font-size: 13px; 
+            font-weight: 600; 
+            margin-bottom: 4px;
+        }
+        .small-card-desc {
+            font-size: 10px;
+            color: var(--text-white); /* БЕЛЫЙ ЦВЕТ */
+            line-height: 1.2;
+        }
+
+        /* --- Нижние кнопки (Footer Menu) --- */
+        .footer-menu {
+            display: flex; 
+            justify-content: space-between; 
+            margin-top: auto; 
+            padding: 10px 0; 
+            gap: 8px; 
+            background-color: var(--bg-dark); 
+            border-top: 1px solid #1f4631;
+        }
+        
+        .footer-buttons-container {
+            display: flex; 
+            gap: 8px; 
+            width: 100%;
+        }
+
+        .footer-btn {
+            flex: 1; 
+            background: transparent; 
+            border: 1px solid var(--border-gold); 
+            border-radius: 8px; 
+            padding: 8px 3px; 
+            color: var(--text-white); 
+            font-size: 11px; 
+            cursor: pointer; 
+            text-align: center; 
+            transition: all 0.2s;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 3px;
+            min-width: 0; 
+            box-shadow: var(--shadow-3d); /* УСИЛЕННЫЙ 3D ЭФФЕКТ */
+        }
+
+        .footer-btn i { 
+            font-size: 18px; 
+            margin-bottom: 0; 
+        }
+        .footer-btn span {
+            font-weight: 500;
+        }
+        .footer-btn:active {
+            background: rgba(255, 255, 255, 0.08); 
+            color: var(--text-white);
+            border-color: var(--gold-text); 
+            transform: scale(0.98) translateY(1px); 
+            box-shadow: var(--shadow-pressed); 
+        }
+        .footer-btn:active span {
+            color: var(--text-white); 
+        }
+        
+        /* --- Стили для выбора страны (флаги) --- */
+        .country-circle {
+            background-size: cover; 
+            background-repeat: no-repeat;
+            background-position: center;
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+        .country-circle:active {
+            transform: scale(0.95);
+        }
+        
+        /* Золотой анимированный текст */
+        .gold-text-animated {
+            background: linear-gradient(90deg, #c5a232, #ffd700, #c5a232, #111, #c5a232, #ffd700, #c5a232);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            background-clip: text; /* ИСПРАВЛЕНИЕ: ДОБАВЛЕНО стандартное свойство */
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 5s linear infinite;
+            font-weight: 600;
+        }
+
+        @keyframes shine {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+        @keyframes shimmer {
+            0% { background-position: 150% 0; }
+            100% { background-position: -150% 0; }
+        }
+
+        /* --- Футер разработчика (постоянный) --- */
+        #dev-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 5px 15px;
+            text-align: center;
+            font-size: 11px;
+            background-color: rgba(0, 0, 0, 0.5); 
+            z-index: 20;
+            border-top: 1px solid #1f4631;
+        }
+        
+        /* --- Кнопка Назад в меню выбора страны --- */
+        .back-button {
+            display: block;
+            width: 100%;
+            margin-top: 40px;
+            padding: 12px;
+            
+            background-color: var(--card-bg); 
+            border: 1px solid var(--border-gold); 
+            border-radius: 16px; 
+            box-shadow: var(--shadow-3d); /* УСИЛЕННЫЙ 3D ЭФФЕКТ */
+
+            color: var(--gold-text); 
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s, border-color 0.2s;
+            
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .back-button i {
+            color: var(--text-white); 
+            font-size: 20px;
+        }
+
+        .back-button:active {
+            background-color: #1a4d2e;
+            transform: scale(0.98) translateY(2px);
+            border-color: var(--gold-text); 
+            box-shadow: var(--shadow-pressed); 
+        }
+        .back-button .gold-text-animated {
+            font-size: 16px; 
+            font-weight: 700;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 1. ОСНОВНОЕ МЕНЮ И КОНТЕНТ -->
+    <div id="main-menu" class="app-view">
+        <div class="header">
+            <h1 class="gold-title gold-text-animated">ECO System SVI</h1>
+            <div class="subtitle">Ваш гид по поиску мастеров, специалистов и магазинов, сервисов, заведений</div>
+        </div>
+
+        <div class="main-grid">
+            
+            <div class="hero-card" onclick="send('search_master')">
+                <div class="icon-box"><i class="fas fa-search"></i></div>
+                <div class="card-content">
+                    <div class="card-title gold-text-animated">Найти Мастера</div>
+                    <div class="card-desc">Поиск специалистов по категориям и городам</div>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+
+            <div class="hero-card" onclick="send('ai_engineer')">
+                <div class="icon-box"><i class="fas fa-robot"></i></div>
+                <div class="card-content">
+                    <div class="card-title gold-text-animated">Совет Инженера</div>
+                    <div class="card-desc">ИИ-помощник: анализ фото поломок и смета</div>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+
+            <div class="hero-card" onclick="send('place_request')">
+                <div class="icon-box"><i class="fas fa-clipboard-list"></i></div>
+                <div class="card-content">
+                    <div class="card-title gold-text-animated">Создать Заявку</div>
+                    <div class="card-desc">Опишите задачу — мастера сами откликнутся</div>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+            </div>
+        </div>
+
+        <div class="secondary-grid">
+            <!-- Кабинет -->
+            <div class="small-card" onclick="send('my_profile')">
+                <div>
+                    <i class="fas fa-user-circle"></i>
+                    <div class="small-card-title gold-text-animated">Кабинет</div>
+                </div>
+                <div class="small-card-desc">Управление заявками, профилем и мастерами</div>
+            </div>
+            <!-- Я Мастер -->
+            <div class="small-card" onclick="send('public_register')">
+                <div>
+                    <i class="fas fa-briefcase"></i>
+                    <div class="small-card-title gold-text-animated">Я Мастер</div>
+                </div>
+                <div class="small-card-desc">Регистрация, настройка услуг и отклики на заявки</div>
+            </div>
+            <!-- Найти Магазины -->
+            <div class="small-card" onclick="send('search_stores')">
+                <div>
+                    <i class="fas fa-store"></i>
+                    <div class="small-card-title gold-text-animated">Найти Магазины</div>
+                </div>
+                <div class="small-card-desc">Поиск товаров для ремонта, сравнение цен</div>
+            </div>
+            <!-- Рейтинги -->
+            <div class="small-card" onclick="send('ratings_menu')">
+                <div>
+                    <i class="fas fa-star-half-alt"></i>
+                    <div class="small-card-title gold-text-animated">Рейтинги</div>
+                </div>
+                <div class="small-card-desc">Топ лучших мастеров и компаний по отзывам</div>
+            </div>
+        </div>
+        
+        <!-- 3. НИЖНЕЕ МЕНЮ -->
+        <div class="footer-menu">
+            <div class="footer-buttons-container">
+                <!-- Чат -->
+                <div class="footer-btn" onclick="tg.openTelegramLink('https://t.me/+ug5rHTGJy6M1NzU0')">
+                    <i class="fas fa-comments"></i> <span class="gold-text-animated">Чат</span>
+                </div>
+                <!-- Язык -->
+                <div class="footer-btn" onclick="send('language_selection')">
+                    <i class="fas fa-globe"></i> <span class="gold-text-animated">Язык</span>
+                </div>
+                <!-- Страна -->
+                <div class="footer-btn" onclick="showPage('country-selector')">
+                    <i class="fas fa-map-marker-alt"></i> <span class="gold-text-animated">Страна</span>
+                </div>
+                <!-- FAQ -->
+                <div class="footer-btn" onclick="send('faq')">
+                    <i class="fas fa-question-circle"></i> <span class="gold-text-animated">FAQ</span>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- 2. МЕНЮ ВЫБОРА СТРАНЫ -->
+    <div id="country-selector" class="app-view hidden items-center justify-start pt-8">
+        <div class="w-full max-w-md text-center">
+            <h1 class="text-xl font-medium mb-12 gold-text-animated mt-10">Выберите страну для поиска мастеров</h1>
+            <div id="country-list" class="main-grid"> 
+                <!-- Флаги генерируются с помощью JavaScript -->
+            </div>
+            
+            <!-- Кнопка Назад для возврата в основное меню -->
+            <button class="back-button" onclick="showPage('main-menu')">
+                <i class="fas fa-arrow-circle-left"></i> 
+                <span class="gold-text-animated">Назад в Главное Меню</span>
+            </button>
+        </div>
+    </div>
+    
+    <!-- 4. ФУТЕР РАЗРАБОТЧИКА (ВСЕГДА ВИДЕН) -->
+    <div id="dev-footer">
+        <p class="gold-text-animated">
+            Developer and owner Evgenii Nikolaev (<a href="https://t.me/rs_evgen_rs" target="_blank" rel="noopener noreferrer" style="color: #ffd700;">@rs_evgen_rs</a>)
+        </p>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        
+        // --- Инициализация Telegram Web App ---
+        tg.ready();
+        tg.expand();
+        const mainBgColor = '#0b2618'; 
+        tg.setHeaderColor(mainBgColor);
+        tg.setBackgroundColor(mainBgColor);
+        
+        // Скрываем MainButton
+        tg.MainButton.hide();
+
+        const mainMenu = document.getElementById('main-menu');
+        const countrySelector = document.getElementById('country-selector');
+
+        // Список стран с названиями в именительном и родительном падежах
+        const countries = [
+            { 
+                name: 'Сербия', 
+                name_genitive: 'Сербии', // Родительный падеж
+                bot_username: 'Svima_bot', 
+                flag_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Flag_of_Serbia.svg/1200px-Flag_of_Serbia.svg.png' 
+            },
+            { 
+                name: 'Россия', 
+                name_genitive: 'России', // Родительный падеж
+                bot_username: 'Svimaru_bot', 
+                flag_url: 'https://upload.wikimedia.org/wikipedia/en/thumb/f/f3/Flag_of_Russia.svg/1200px-Flag_of_Russia.svg.png' 
+            },
+            { 
+                name: 'Болгария', 
+                name_genitive: 'Болгарии', // Родительный падеж
+                bot_username: 'Svimabg_bot', 
+                flag_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Flag_of_Bulgaria.svg/1200px-Flag_of_Bulgaria.svg.png' 
+            }
+        ];
+
+        // --- Функция для переключения видов (Меню / Выбор страны) ---
+        function showPage(pageId) {
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+            
+            mainMenu.classList.add('hidden');
+            countrySelector.classList.add('hidden');
+            
+            if (pageId === 'country-selector') {
+                countrySelector.classList.remove('hidden');
+                document.querySelector('.footer-menu').classList.add('hidden');
+                
+            } else if (pageId === 'main-menu') {
+                mainMenu.classList.remove('hidden');
+                document.querySelector('.footer-menu').classList.remove('hidden');
+            }
+        }
+
+        // --- Функция отправки данных в Python-бот ---
+        function send(action) {
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+            tg.sendData(JSON.stringify({ action: action }));
+        }
+
+        // --- Обработчик клика на флаг ---
+        function selectCountry(botUsername, countryName) {
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+            
+            if (botUsername) {
+                // Открытие ссылки на другого бота
+                tg.openTelegramLink(`https://t.me/${botUsername}?start=from_webapp`);
+            } else {
+                tg.showAlert(`Бот для страны "${countryName}" скоро будет доступен.`);
+            }
+        }
+
+        // --- Функция рендеринга списка стран ---
+        function renderCountryList() {
+            const countryList = document.getElementById('country-list');
+            countryList.innerHTML = ''; // Очистка
+
+            countries.forEach(country => {
+                // 1. Контейнер: Использует стили hero-card
+                const countryCard = document.createElement('div');
+                countryCard.className = 'hero-card';
+
+                // 2. Блок иконки: Флаг внутри icon-box
+                const iconBox = document.createElement('div');
+                iconBox.className = 'icon-box'; 
+                
+                const flagImage = document.createElement('div');
+                flagImage.className = 'country-circle w-10 h-10 rounded-full'; 
+                flagImage.style.backgroundImage = `url('${country.flag_url}')`;
+                
+                iconBox.appendChild(flagImage);
+
+                // 3. Содержимое карточки (Заголовок + Описание)
+                const cardContent = document.createElement('div');
+                cardContent.className = 'card-content';
+                
+                const titleSpan = document.createElement('div');
+                titleSpan.className = 'card-title gold-text-animated';
+                titleSpan.textContent = country.name;
+
+                const descDiv = document.createElement('div');
+                descDiv.className = 'card-desc';
+                descDiv.textContent = `Перейти в сервис для ${country.name_genitive}`; 
+
+                cardContent.appendChild(titleSpan);
+                cardContent.appendChild(descDiv);
+
+                // 4. Иконка-стрелка (Font Awesome)
+                const chevronIcon = document.createElement('i');
+                chevronIcon.className = 'fas fa-chevron-right';
+                
+                // Сборка карточки
+                countryCard.appendChild(iconBox);
+                countryCard.appendChild(cardContent);
+                countryCard.appendChild(chevronIcon);
+
+                // Добавление обработчика клика
+                countryCard.addEventListener('click', () => {
+                    selectCountry(country.bot_username, country.name);
+                });
+
+                countryList.appendChild(countryCard);
+            });
+        }
+        
+        // Рендеринг списка стран при загрузке
+        renderCountryList();
+        
+        // По умолчанию показываем главное меню
+        showPage('main-menu');
+    </script>
+</body>
+</html>
